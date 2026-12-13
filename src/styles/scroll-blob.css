@@ -1,0 +1,223 @@
+/* ==========================================================================
+   Scroll companion — a small blob-of-light character in the home hero.
+   Palette (only): coral #F78888 · warm yellow #F3D250 · pearl #ECECEC ·
+   light blue #90CCF4 · strong blue #5DA2D5.  Blue + pearl dominate;
+   coral/yellow are tiny highlights only.  Animates transform/opacity only.
+   ========================================================================== */
+
+.sblob {
+  /* sizing tokens (desktop) */
+  --bw: 72px;  --bh: 66px;
+  --px: 0px;   --py: 0px;              /* pupil offset, set by JS, clamped ±3px */
+  --iris: #245E82;                     /* deep accessible blue from #5DA2D5 */
+  --pupil: #10303F;
+
+  position: fixed;
+  right: clamp(24px, 4vw, 64px);
+  bottom: clamp(24px, 3vh, 32px);
+  z-index: 8;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0; padding: 0; border: 0; background: none;
+  font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+
+  opacity: 0;                          /* hidden until greeted / shown */
+  transform: translateY(20px);
+  transition: opacity 0.5s ease, transform 0.55s cubic-bezier(0.22,0.7,0.16,1);
+  will-change: opacity, transform;
+}
+.sblob.is-in   { opacity: 1; transform: translateY(0); }
+.sblob.is-dim  { opacity: 0.5; }
+.sblob.is-hidden { opacity: 0; pointer-events: none; transform: translateY(8px); }
+
+/* ---------- message (compact floating label, to the left of the blob) ---------- */
+.sblob__msg {
+  order: -1;                           /* sits before the character */
+  max-width: 190px;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 11px;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 12.5px; line-height: 1.3; font-weight: 500;
+  color: #2E3742;
+  background: rgba(236,236,236,0.72);
+  border: 1px solid #90CCF4;
+  border-radius: 8px;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(93,162,213,0.20);
+  opacity: 0; transform: translateX(6px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+}
+.sblob.show-msg .sblob__msg { opacity: 1; transform: translateX(0); }
+.sblob.is-dim .sblob__msg   { opacity: 0; transform: translateX(6px); }
+.sblob__msg-text { white-space: normal; }
+.sblob__arrow { flex: 0 0 auto; display: inline-flex; color: #F78888; animation: sblob-arrow 1.8s ease-in-out infinite; }
+
+/* ---------- character ---------- */
+.sblob__char { position: relative; width: var(--bw); height: calc(var(--bh) + 12px); flex: 0 0 auto; }
+
+/* soft idle glow (opacity-only pulse, sits behind the body) */
+.sblob__glow {
+  position: absolute; left: 50%; top: calc(var(--bh) / 2);
+  width: calc(var(--bw) * 1.55); height: calc(var(--bh) * 1.55);
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(144,204,244,0.6), rgba(93,162,213,0.14) 55%, rgba(93,162,213,0) 76%);
+  filter: blur(2px); opacity: 0; z-index: 0; pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.sblob.is-idle .sblob__glow { animation: sblob-glow 3.4s ease-in-out infinite; }
+
+.sblob__shadow {
+  position: absolute; left: 50%; bottom: 0; width: 60%; height: 10px;
+  transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(46,55,66,0.28), rgba(46,55,66,0) 70%);
+  filter: blur(1px);
+}
+
+.sblob__body {
+  position: absolute; left: 0; top: 0; width: var(--bw); height: var(--bh);
+  /* slightly asymmetrical organic silhouette */
+  border-radius: 52% 48% 47% 53% / 56% 58% 42% 44%;
+  /* layered radial gradients build dimensional light — blue + pearl dominant */
+  background:
+    radial-gradient(60% 42% at 68% 84%, rgba(243,210,80,0.16), rgba(243,210,80,0) 60%),   /* tiny yellow reflected glow */
+    radial-gradient(46% 40% at 24% 22%, rgba(247,136,136,0.34), rgba(247,136,136,0) 62%),  /* coral rim light */
+    radial-gradient(70% 60% at 50% 108%, #5DA2D5 0%, rgba(93,162,213,0) 60%),               /* deep blue lower edge */
+    radial-gradient(52% 46% at 40% 34%, #ECECEC 0%, rgba(236,236,236,0) 58%),               /* pearl luminous centre */
+    radial-gradient(120% 120% at 50% 30%, #90CCF4 0%, #7FC0EC 100%);                        /* light-blue body */
+  box-shadow: inset 0 -6px 10px rgba(93,162,213,0.5), inset 0 4px 8px rgba(255,255,255,0.55);
+  transition: box-shadow 0.25s ease;
+  transform-origin: 50% 100%;
+}
+.sblob.is-land   .sblob__body { animation: sblob-land 0.45s cubic-bezier(0.22,0.7,0.16,1) both; }
+.sblob.is-bounce .sblob__body { animation: sblob-bounce 0.52s cubic-bezier(0.3,0.7,0.2,1) both; }
+.sblob.is-idle   .sblob__body { animation: sblob-idle-bounce 2.6s cubic-bezier(0.45,0,0.55,1) infinite; }
+.sblob.is-hidden .sblob__body { animation-play-state: paused; }
+
+/* hover: gentle lift + stronger coral rim + brighter glow + cute smile/closed eyes */
+@media (hover: hover) {
+  .sblob:hover { transform: translateY(-3px); }
+  .sblob:hover .sblob__body {
+    box-shadow: inset 0 -6px 10px rgba(93,162,213,0.5), inset 0 4px 8px rgba(255,255,255,0.6),
+                inset 8px 8px 12px rgba(247,136,136,0.42);
+  }
+  .sblob:hover .sblob__glow, .sblob:focus-visible .sblob__glow { opacity: 0.9; }
+  /* close the eyes into happy arcs and show the smile */
+  .sblob:hover .sblob__iris, .sblob:hover .sblob__catch,
+  .sblob:focus-visible .sblob__iris, .sblob:focus-visible .sblob__catch { opacity: 0; }
+  .sblob:hover .sblob__eye, .sblob:focus-visible .sblob__eye { background: transparent; box-shadow: none; }
+  .sblob:hover .sblob__eye::before, .sblob:focus-visible .sblob__eye::before { opacity: 1; }
+  .sblob:hover .sblob__mouth, .sblob:focus-visible .sblob__mouth { opacity: 1; transform: translate(-50%, 0) scaleY(1); }
+  /* the message auto-dismisses; hovering brings it back on demand */
+  .sblob:hover .sblob__msg, .sblob:focus-visible .sblob__msg { opacity: 1; transform: translateX(0); }
+}
+
+/* ---------- eyes (the whole personality) ---------- */
+.sblob__eyes {
+  position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%);
+  display: flex; gap: 6px; align-items: center;
+}
+.sblob__eye {
+  position: relative; width: 15px; height: 18px;
+  background: #ECECEC; border-radius: 50%;
+  box-shadow: inset 0 2px 2px rgba(93,162,213,0.25);   /* soft upper eyelid shade */
+  transform-origin: 50% 50%;
+  transition: transform 0.09s ease;
+}
+.sblob.is-blink .sblob__eye { transform: scaleY(0.12); }
+.sblob__iris {
+  position: absolute; left: 50%; top: 54%; width: 11px; height: 11px;
+  transform: translate(-50%,-50%);
+  background: radial-gradient(circle at 50% 40%, #3E7FA6 0%, var(--iris) 62%, #1B4C6B 100%);
+  border-radius: 50%;
+}
+.sblob__pupil {
+  position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
+  background: var(--pupil); border-radius: 50%;
+  transform: translate(calc(-50% + var(--px)), calc(-50% + var(--py)));
+  transition: transform 0.18s ease;
+}
+.sblob__catch {
+  position: absolute; left: 32%; top: 26%; width: 3px; height: 3px;
+  background: #fff; border-radius: 50%; opacity: 0.95;
+  transform: translate(calc(var(--px) * 0.5), calc(var(--py) * 0.5));
+  transition: transform 0.18s ease, opacity 0.16s ease;
+}
+.sblob__iris { transition: opacity 0.16s ease; }
+
+/* happy closed eye (◠), shown on hover instead of the open eye */
+.sblob__eye::before {
+  content: ""; position: absolute; left: 50%; top: 52%; width: 13px; height: 8px;
+  transform: translate(-50%, -50%);
+  border: 2.4px solid var(--pupil); border-bottom: 0;
+  border-radius: 13px 13px 0 0;
+  opacity: 0; transition: opacity 0.18s ease; pointer-events: none;
+}
+
+/* smile, shown on hover */
+.sblob__mouth {
+  position: absolute; left: 50%; top: 66%; width: 13px; height: 7px;
+  transform: translate(-50%, 0) scaleY(0.4); transform-origin: top center;
+  border-bottom: 2.4px solid var(--pupil);
+  border-radius: 0 0 60% 60% / 0 0 100% 100%;
+  opacity: 0; transition: opacity 0.18s ease, transform 0.2s ease; pointer-events: none;
+}
+
+/* ---------- focus ---------- */
+.sblob:focus-visible { outline: 3px solid #F78888; outline-offset: 4px; border-radius: 12px; }
+
+/* ---------- mobile sizing ---------- */
+@media (max-width: 640px) {
+  .sblob { --bw: 54px; --bh: 50px; gap: 8px; bottom: 24px; }
+  .sblob__eye { width: 12px; height: 14px; }
+  .sblob__iris { width: 9px; height: 9px; }
+  .sblob__pupil { width: 5px; height: 5px; }
+  .sblob__eye::before { width: 10px; height: 6px; border-width: 2px; }
+  .sblob__mouth { width: 11px; height: 6px; border-bottom-width: 2px; }
+  .sblob__msg { max-width: 150px; font-size: 12px; padding: 6px 9px; }
+}
+
+/* ---------- keyframes (transform/opacity only) ---------- */
+@keyframes sblob-land {
+  0%   { transform: scaleX(1.10) scaleY(0.88); }
+  55%  { transform: scaleX(0.97) scaleY(1.04); }
+  100% { transform: scaleX(1) scaleY(1); }
+}
+@keyframes sblob-bounce {
+  0%   { transform: translateY(0); }
+  40%  { transform: translateY(-9px) scaleY(1.03); }
+  70%  { transform: translateY(0) scaleY(0.96); }
+  100% { transform: translateY(0) scaleY(1); }
+}
+@keyframes sblob-float {
+  0%,100% { transform: translateY(0); }
+  50%     { transform: translateY(-2.5px); }
+}
+/* slow, gentle idle bounce (with a hint of squash at the bottom of the hop) */
+@keyframes sblob-idle-bounce {
+  0%   { transform: translateY(0) scaleY(1); }
+  8%   { transform: translateY(0) scaleY(0.96); }
+  50%  { transform: translateY(-10px) scaleY(1.03); }
+  92%  { transform: translateY(0) scaleY(0.96); }
+  100% { transform: translateY(0) scaleY(1); }
+}
+@keyframes sblob-arrow {
+  0%,100% { transform: translateY(0); }
+  50%     { transform: translateY(2px); }
+}
+@keyframes sblob-glow {
+  0%,100% { opacity: 0.30; }
+  50%     { opacity: 0.60; }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sblob { transition: opacity 0.2s ease; transform: none; }
+  .sblob.is-in, .sblob.is-hidden { transform: none; }
+  .sblob__msg { transition: opacity 0.2s ease; transform: none; }
+  .sblob.show-msg .sblob__msg { transform: none; }
+  .sblob__body, .sblob__eye, .sblob__pupil, .sblob__catch, .sblob__arrow { animation: none !important; transition: none !important; }
+  .sblob__glow { animation: none !important; opacity: 0.28; }   /* static soft glow, no pulse */
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Disha Verma — AI & Product Engineer</title>
+  <meta name="description" content="Disha Verma builds applied AI and computer-vision systems, retrieval and agent workflows, APIs, and product interfaces. Selected work, experiments, and background." />
+  <meta name="theme-color" content="#ECECEC" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/assets/favicon-180.png" />
+  <meta property="og:title" content="Disha Verma — AI & Product Engineer" />
+  <meta property="og:description" content="Applied AI, computer vision, retrieval and agent workflows, APIs, and product interfaces." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    /* instant splash — paints before the JS bundle / fonts load, removed once the app is ready */
+    #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 24px; background: #ECECEC;
+      transition: opacity 0.5s ease, visibility 0.5s ease; }
+    #splash.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    #splash .splash__brand { font-family: "Fjalla One", "Arial Narrow", Impact, sans-serif;
+      font-size: 1.6rem; letter-spacing: -0.02em; color: #2E3742; }
+    #splash .splash__brand span { color: #F78888; }
+    #splash .splash__bar { width: 150px; height: 3px; border-radius: 3px;
+      background: rgba(46,55,66,0.10); overflow: hidden; }
+    #splash .splash__bar i { display: block; height: 100%; width: 40%; border-radius: 3px;
+      background: linear-gradient(90deg, #F78888, #F3D250, #90CCF4, #5DA2D5);
+      animation: splash-slide 1.1s ease-in-out infinite; }
+    @keyframes splash-slide { 0% { transform: translateX(-130%); } 100% { transform: translateX(360%); } }
+    @media (prefers-reduced-motion: reduce) { #splash .splash__bar i { animation: none; width: 100%; } }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <div class="splash__brand">Disha&nbsp;Verma<span>.</span></div>
+    <div class="splash__bar"><i></i></div>
+  </div>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
