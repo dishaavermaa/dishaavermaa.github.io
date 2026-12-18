@@ -1,5 +1,7 @@
 # Disha Verma — Portfolio (React)
 
+**Live:** https://dishaavermaa.github.io
+
 A React + TypeScript port of the "Spatial Editorial Observatory" portfolio, built with
 Vite and React Router. This is a componentized rebuild of the original static HTML/CSS/JS
 site (`../disha_portfolio`), preserving the design, the Soft Coral / Blue theme, the
